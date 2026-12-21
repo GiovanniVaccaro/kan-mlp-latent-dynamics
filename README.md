@@ -1,12 +1,13 @@
 # kan-mlp-latent-dynamics
 
-Start with [one pendulum trajectory](notebooks/00_quickstart.ipynb) or go straight to an experiment.
-Each notebook includes its own equations, data preparation, model and plots. Expand the folded
-cells in JupyterLab to inspect details such as optimizer updates and checkpoint recovery.
+The nine notebooks include saved outputs. Open [03](notebooks/03_pendulum_hybrid_spectral.ipynb)
+for the pendulum comparison, [05](notebooks/05_adr_case_1c.ipynb) for variable-frequency
+advection–diffusion–reaction (ADR), or [06](notebooks/06_cardiac_case_4.ipynb) for cardiac waves.
+The [reproduction guide](REPRODUCIBILITY.md) maps each manuscript table and figure to the available experiments.
 
 ## Setup
 
-Use Python 3.12 on Linux. From this directory run
+Keep the notebooks and `artifacts/` together. From the repository root on Linux, use Python 3.12.
 
 ```bash
 python3.12 -m venv .venv
@@ -14,39 +15,30 @@ python3.12 -m venv .venv
 .venv/bin/jupyter lab
 ```
 
-## Run an experiment
+## Recompute the main comparisons
 
-Choose the setting at the top, then use **Run All** in a fresh kernel. Notebooks 01–05 train
-or resume from saved state. Set `REPRO_OUTPUT` before starting Jupyter to choose a different
-drive or an empty directory for a fresh run.
+Use **Run All** in a fresh kernel for each notebook. These steps require no training.
 
-For a quick check, run [06](notebooks/06_cardiac_case_4.ipynb) with the defaults, then run
-07 or 08 in either order. **06 reloads the supplied weights and recomputes validation errors**
-on all 20 cardiac trajectories. To retrain or resume the cardiac models, set
-`CASE4_MODE = "full"`. Allow at least 1 GiB for optimizer checkpoints plus temporary files.
+1. Run **03** with the defaults for Table 5. It generates 64 held-out trajectories and evaluates the three branches at each of five seeds.
+2. Run **05** with the defaults for Table 9. It evaluates three models at each of ten seeds on the same 700 held-out trajectories.
+3. Run **06** for the four validation pairs in Table 12. To include the historical PyTorch test in Tables 10–11, set `CASE4_TEST = True` or provide `CASE4_TEST_DIR` before starting Jupyter. The saved output includes this optional test.
+4. Run [07](notebooks/07_cross_benchmark_analysis.ipynb) for paired differences and Figure 12, then [08](notebooks/08_paper_figures.ipynb) for parameter–error frontiers. Either can run first. They read scores written locally by the experiment notebooks. Opening a notebook without running it does not create these files.
 
-| Experiment | Setting | Default | Alternatives |
-|---|---|---|---|
-| 01 · Pendulum baselines | `PENDULUM_STUDY` | `compact` | `wide_angle` |
-| 02 · Long rollouts and perturbations | Fixed | Eight modes, seed 42 | — |
-| 03 · Errors by frequency | `CAMPAIGN` | `matched` | `historical`, `four_modes` |
-| 04 · ADR 1b | Fixed | Five models, seed 0 | — |
-| 05 · ADR 1c | `ADR_CAMPAIGN` | `paired` | `reduced`, `architectures` |
-| 06 · Cardiac waves | `CASE4_MODE` | `checkpoint` | `full` |
-| 06 · Model selection | `CASE4_CAMPAIGN` | `paired` | `historical` |
+## Other experiments and training
 
-**Data.** The [manifest](artifacts/manifest.json) identifies the bundled pendulum and cardiac
-arrays. For ADR, set `ADR1B_DATA` or `ADR1C_DATA` to the original NumPy file or let the notebook
-request the relevant bytes from the [official archive](https://doi.org/10.5281/zenodo.10436489).
-The loader checks the SHA-256 digest. Use `REPRO_ASSETS` to change the data directory.
+| Notebook | Default action on a fresh checkout | Other settings |
+|---|---|---|
+| [00 · Quickstart](notebooks/00_quickstart.ipynb) | Simulate one pendulum trajectory | No training |
+| [01 · Pendulum baselines](notebooks/01_pendulum_baselines.ipynb) | Train the compact models at five seeds | `PENDULUM_STUDY = "wide_angle"` |
+| [02 · Latent analysis](notebooks/02_pendulum_latent_analysis.ipynb) | Train the pilot models at seed 42, then extend and perturb the rollout | Can resume the pilot from 03 |
+| [03 · Pendulum spectra](notebooks/03_pendulum_hybrid_spectral.ipynb) | Evaluate the confirmation weights | `CONFIRMATION_MODE = "full"` to train. Other `CAMPAIGN` choices train the `matched` pilot, `historical` fits or `four_modes` study |
+| [04 · Fixed-frequency ADR](notebooks/04_adr_case_1b.ipynb) | Train five models at seed 0 | See the [numerical differences](REPRODUCIBILITY.md#fixed-frequency-adr) from Table 6 |
+| [05 · Variable-frequency ADR](notebooks/05_adr_case_1c.ipynb) | Evaluate all ten paired seeds | `ADR_MODE = "full"` to train. Choose `ADR_CAMPAIGN` from `paired`, `reduced` or `architectures` |
+| [06 · Cardiac waves](notebooks/06_cardiac_case_4.ipynb) | Evaluate paired validation weights | `CASE4_MODE = "full"` to train. Use `CASE4_CAMPAIGN = "historical"` for seed 0 |
 
-## Compare runs
+## Data and outputs
 
-Open [07](notebooks/07_cross_benchmark_analysis.ipynb) for paired error differences or
-[08](notebooks/08_paper_figures.ipynb) for error–parameter Pareto frontiers.
-Both analyze the scores available in `REPRO_OUTPUT` (default `outputs/`). Neither trains a
-model. With `SCORE_SOURCE = "auto"`, each study uses a single folder in the order
-`checkpoint_metrics/`, `metrics/`, then `checkpoint_reports/metrics/` if available.
-Use `"checkpoint"` or `"training"` to restrict the source. A fresh run of 06 alone provides
-cardiac comparisons. Other studies appear as their scores become available.
-See the [coverage index](REPRODUCIBILITY.md) for the selection rules and outputs.
+- The [manifest](artifacts/manifest.json) lists the bundled weights, pendulum arrays, sampled cardiac data and cardiac test index. The weights support inference. Training resumes from separate local optimizer journals.
+- For 04 and 05, point `ADR1B_DATA` and `ADR1C_DATA` to the original `data_1b.npy` and `data_1c_fmax1.0.npy` files, respectively, or let each notebook retrieve its array from the [LDNet archive](https://doi.org/10.5281/zenodo.10436489).
+- The optional cardiac test retrieves about 815 MB. For offline use, set `CASE4_TEST_DIR` to the folder containing `sample_201.mat` through `sample_275.mat`. The external loaders verify file hashes. If the server ignores byte ranges, extract the files from the original archive and set the corresponding paths.
+- Set `REPRO_ASSETS` to change the artifact directory and `REPRO_OUTPUT` to change the default `outputs/` directory. Use absolute paths. For new training results in 07 and 08, set `SCORE_SOURCE = "training"`. Run 02 and the `matched` campaign of 03 sequentially when sharing an output directory.

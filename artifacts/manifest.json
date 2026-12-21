@@ -25,6 +25,22 @@
     "checkpoints": {
       "filename": "case4_checkpoints.pt",
       "sha256": "d54fc6ef3c7c8a2986ad34ae2b3815c334aa7ef134ba28dd03474b49eace1c37"
+    },
+    "test_index": {
+      "filename": "case4_test_members.json",
+      "sha256": "7f3f714ac6ed31762ced706b7e44e45f5400905dfc8ea7d511ba32d3381d8870"
+    }
+  },
+  "pendulum_confirmation": {
+    "checkpoints": {
+      "filename": "pendulum8_confirmation.pt",
+      "sha256": "bfd82eb0b3ef2f22922195aac7e12a39c33d1d6a10bb430b1c49af354c058fd9"
+    }
+  },
+  "adr1c": {
+    "checkpoints": {
+      "filename": "adr1c_checkpoints.pt",
+      "sha256": "3f336d151da928e1be77d71ccc2244d305873de3c83cedda3f8478de62acf134"
     }
   }
 }
