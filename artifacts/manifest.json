@@ -1,0 +1,30 @@
+{
+  "pendulum_eight_modes": {
+    "validation.npz": {
+      "filename": "pendulum8_validation.npz",
+      "sha256": "c6898e989f256735c0c951bf50b5658ace4c775e7cde0f54a4454c08d0e9eff8"
+    },
+    "validation_reference.npz": {
+      "filename": "pendulum8_validation_reference.npz",
+      "sha256": "12fd855cb0e0b5152eb1f4cdc6404b8163878bd9daba586a021cf954213ade67"
+    },
+    "train.npz": {
+      "filename": "pendulum8_train.npz",
+      "sha256": "5046ac21d2e9da7e2e2267a9173a16fb68930a11a7076b865d6b8fea32ac25a6"
+    },
+    "test.npz": {
+      "filename": "pendulum8_test.npz",
+      "sha256": "b818f03c863a196baa856d977279be7e81597eb4fa0b08210b970e8bd4383769"
+    }
+  },
+  "case4": {
+    "train_validation": {
+      "filename": "case4_train_validation.npz",
+      "sha256": "1967aab86bf7e0692f138dfdd0eda58090decc18c33e842d613d76d42854cf77"
+    },
+    "checkpoints": {
+      "filename": "case4_checkpoints.pt",
+      "sha256": "d54fc6ef3c7c8a2986ad34ae2b3815c334aa7ef134ba28dd03474b49eace1c37"
+    }
+  }
+}

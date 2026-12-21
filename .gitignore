@@ -1,0 +1,17 @@
+.venv/
+outputs/
+.ipynb_checkpoints/
+__pycache__/
+data_1c_fmax1.0.npy
+data_1b.npy
+
+# Local model checkpoints and temporary training files
+*.pt
+*.pth
+*.ckpt
+*.pt.tmp
+*.pth.tmp
+*.ckpt.tmp
+
+# Weights distributed with the cardiac notebook
+!artifacts/case4_checkpoints.pt
